@@ -107,6 +107,13 @@ EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD", "")
 EMAIL_USE_TLS = os.environ.get("EMAIL_USE_TLS", "1") == "1"
 DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "noreply@mailforge.local")
 
+# Branding for emails MailForge itself sends (invitations and similar).
+# MAILFORGE_PUBLIC_WEB_ORIGIN is the public https address of the portal, used for links.
+MAILFORGE_PUBLIC_WEB_ORIGIN = os.environ.get("MAILFORGE_PUBLIC_WEB_ORIGIN", "").rstrip("/")
+MAILFORGE_BRAND_NAME = os.environ.get("MAILFORGE_BRAND_NAME", "MailForge")
+MAILFORGE_BRAND_COLOR = os.environ.get("MAILFORGE_BRAND_COLOR", "#3457d5")
+MAILFORGE_SUPPORT_EMAIL = os.environ.get("MAILFORGE_SUPPORT_EMAIL", "")
+
 MAILFORGE_DEFAULT_MAX_MAILBOXES = int(os.environ.get("MAILFORGE_DEFAULT_MAX_MAILBOXES", "25"))
 MAILFORGE_DEFAULT_DOMAIN_QUOTA_MB = int(
     os.environ.get("MAILFORGE_DEFAULT_DOMAIN_QUOTA_MB", "102400")

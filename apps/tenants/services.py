@@ -6,9 +6,7 @@ from dataclasses import dataclass
 from datetime import timedelta
 from uuid import uuid4
 
-from django.conf import settings
 from django.contrib.auth import get_user_model
-from django.core.mail import send_mail
 from django.db import transaction
 from django.utils import timezone
 from django.utils.text import slugify
@@ -139,22 +137,34 @@ def create_tenant_invitation(
 
 
 def send_tenant_invitation_email(invitation: TenantInvitation, *, accept_url: str) -> int:
+    from mailforge.emails import send_branded_email
+
     inviter = invitation.invited_by
     inviter_name = "A MailForge administrator"
     if inviter is not None:
         inviter_name = inviter.get_full_name() or inviter.get_username()
-    return send_mail(
-        subject=f"Invitation to join {invitation.tenant.name} on MailForge",
-        message=(
-            f"{inviter_name} invited you to join {invitation.tenant.name} on MailForge "
-            f"as {invitation.get_role_display()}.\n\n"
-            f"Accept the invitation: {accept_url}\n\n"
-            f"This invitation expires {invitation.expires_at:%Y-%m-%d %H:%M %Z}. "
-            "If you were not expecting this invitation, you can ignore this email."
-        ),
-        from_email=settings.DEFAULT_FROM_EMAIL,
-        recipient_list=[invitation.email],
-        fail_silently=False,
+    tenant_name = invitation.tenant.name
+    expires = timezone.localtime(invitation.expires_at)
+    expires_text = f"{expires.day} {expires:%B %Y, %H:%M} {expires:%Z}".strip()
+    return send_branded_email(
+        f"You're invited to join {tenant_name} on MailForge",
+        [invitation.email],
+        heading=f"Join {tenant_name} on MailForge",
+        preheader=f"{inviter_name} invited you to join {tenant_name}.",
+        paragraphs=[
+            f"{inviter_name} invited you to join {tenant_name} on MailForge "
+            f"as {invitation.get_role_display()}.",
+            f"Accept the invitation before {expires_text}.",
+        ],
+        rows=[
+            ("Organization", tenant_name),
+            ("Your role", invitation.get_role_display()),
+            ("Sent to", invitation.email),
+            ("Expires", expires_text),
+        ],
+        button=("Accept invitation", accept_url),
+        note="If you were not expecting this invitation, you can ignore this email.",
+        reason=f"You get this because someone at {tenant_name} invited this address to MailForge.",
     )
 
 

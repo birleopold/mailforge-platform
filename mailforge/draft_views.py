@@ -20,7 +20,6 @@ from mailforge.webmail_views import (
     COMPOSE_MODES,
     _account_context,
     _address_text,
-    _compose_initial,
     _compose_labels,
     _concrete_identities,
     _identity_domain_ready,

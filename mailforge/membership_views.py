@@ -13,6 +13,7 @@ from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
+from mailforge.emails import absolute_url
 from apps.tenants.models import TenantInvitation, TenantMembership
 from apps.tenants.services import (
     MEMBERSHIP_MANAGE_ROLES,
@@ -94,7 +95,7 @@ def tenant_invite(request, tenant_slug):
         return _members_redirect(tenant_slug)
 
     accept_path = reverse("tenant-invitation", kwargs={"token": result.token})
-    accept_url = request.build_absolute_uri(accept_path)
+    accept_url = absolute_url(accept_path, request=request)
     try:
         send_tenant_invitation_email(result.invitation, accept_url=accept_url)
     except Exception:

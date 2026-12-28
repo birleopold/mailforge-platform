@@ -7,6 +7,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from mailforge.emails import absolute_url
 from apps.tenants.models import Tenant, TenantInvitation, TenantMembership
 from apps.tenants.services import (
     INVITABLE_ROLES,
@@ -195,7 +196,7 @@ class TenantInvitationListCreateView(APIView):
             return Response({"detail": str(exc)}, status=status.HTTP_409_CONFLICT)
 
         accept_path = reverse("tenant-invitation", kwargs={"token": result.token})
-        accept_url = request.build_absolute_uri(accept_path)
+        accept_url = absolute_url(accept_path, request=request)
         try:
             send_tenant_invitation_email(result.invitation, accept_url=accept_url)
         except Exception:

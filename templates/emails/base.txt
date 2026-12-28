@@ -1,0 +1,21 @@
+{% autoescape off %}{{ heading }}
+
+{% for paragraph in paragraphs %}{{ paragraph }}
+
+{% endfor %}{% if code %}{{ code }}
+{% if code_note %}{{ code_note }}{% endif %}
+
+{% endif %}{% for label, value in rows %}{{ label }}  {{ value }}
+{% endfor %}
+{% for step in steps %}{{ forloop.counter }}. {{ step }}
+{% endfor %}
+{% if button %}{{ button.label }}:
+{{ button.url }}
+
+{% endif %}{% if note %}{{ note }}
+
+{% endif %}--
+The {{ brand_name }} team
+{% if support_email %}Need help? Email {{ support_email }}
+{% endif %}{% if reason %}{{ reason }}
+{% endif %}{% endautoescape %}
